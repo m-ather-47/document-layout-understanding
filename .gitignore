@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments and local config
+.venv/
+venv/
+env/
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Local IDE/agent state
+.codex/
+.agents/
+.vscode/
+.idea/
+
+# Generated data and runtime artifacts
+dataset/*
+!dataset/.gitkeep
+storage/
+exports/
+*.db
+*.sqlite
+*.sqlite3
+
+# OS and notebooks
+.DS_Store
+Thumbs.db
+.ipynb_checkpoints/
+

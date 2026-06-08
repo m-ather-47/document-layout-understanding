@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Python smoke test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Compile source
+        run: python -m py_compile app.py src/*.py
+
+      - name: Pipeline smoke test
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from src.processor import process_document
+
+          image = Image.new("RGB", (900, 1200), "white")
+          result, _ = process_document(
+              file_name="ci_invoice.png",
+              pages=[image],
+              manual_text=(
+                  "Invoice Number: INV-2026-105\n"
+                  "Invoice Date: 2026-06-07\n"
+                  "Subtotal: 4500.00\n"
+                  "Tax: 500.00\n"
+                  "Total: 5000.00\n"
+              ),
+          )
+          assert result.document_type == "invoice"
+          assert result.fields["invoice_number"].value == "INV-2026-105"
+          assert result.fields["total"].value == "5000.00"
+          PY
+
